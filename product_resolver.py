@@ -28,6 +28,36 @@ def clean_title(raw, max_len=100):
     return t
 
 
+def _dismiss_continue_shopping(driver, attempts=3):
+    """Amazon sometimes shows 'Click the button below to continue shopping' instead of the product page
+    (a soft bot check). Click the button and wait for the real page; True if a click was made."""
+    import logging
+    import time
+    from selenium.common.exceptions import WebDriverException
+    from selenium.webdriver.common.by import By
+    xpath = ("//button[contains(normalize-space(.),'Continue shopping')]"
+             "|//input[contains(@value,'Continue shopping')]"
+             "|//a[contains(normalize-space(.),'Continue shopping')]")
+    clicked = False
+    for n in range(1, attempts + 1):
+        try:
+            if driver.find_elements(By.CSS_SELECTOR, "#productTitle"):
+                break
+            els = [e for e in driver.find_elements(By.XPATH, xpath) if e.is_displayed()]
+            if not els:
+                break
+            logging.getLogger(__name__).warning("Amazon 'Continue shopping' page shown - clicking it (try %d/%d)", n, attempts)
+            try:
+                els[0].click()
+            except WebDriverException:
+                driver.execute_script("arguments[0].click();", els[0])
+            clicked = True
+            time.sleep(4)
+        except WebDriverException:
+            break
+    return clicked
+
+
 def resolve_product(driver, product_url, timeout=20):
     """Open the supplied product URL; return (product name, final product URL)."""
     from selenium.common.exceptions import WebDriverException
@@ -38,6 +68,8 @@ def resolve_product(driver, product_url, timeout=20):
         raise ProductNotFoundError("An Amazon product URL is required")
     driver.get(product_url)
     WebDriverWait(driver, timeout).until(lambda d: d.execute_script("return document.readyState") == "complete")
+    if _dismiss_continue_shopping(driver):
+        WebDriverWait(driver, timeout).until(lambda d: d.execute_script("return document.readyState") == "complete")
     try:
         body = driver.execute_script("return document.body ? document.body.innerText.slice(0, 3000) : ''") or ""
     except WebDriverException:

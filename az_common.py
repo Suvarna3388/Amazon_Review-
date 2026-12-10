@@ -72,7 +72,7 @@ DEFAULT_SETTINGS = {
         "sort_top": "Top reviews", "sort_recent": "Most recent",
         "star_all": "All stars", "star_option": "{n} star only",
         "star_extra": ["Positive reviews", "Critical reviews"],
-        "show_more_words": ["show", "more review"],
+        "show_more_words": ["more review"],
         "reviewers_all": "All reviewers", "variants_all": "All variants",
         "media_all": "All text, image and video reviews",
         "reviews_tab": "Reviews",       # entry of the sticky product-page header
@@ -181,4 +181,3 @@ def setup_logging():
     except OSError:
         pass
     return log
-

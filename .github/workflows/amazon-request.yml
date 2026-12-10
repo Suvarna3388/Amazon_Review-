@@ -42,12 +42,12 @@ permissions:
   contents: read
 
 concurrency:
-  group: amazon-scraper
+  group: amazon-self-hosted-scraper
   cancel-in-progress: false
 
 jobs:
   scrape:
-    runs-on: windows-latest
+    runs-on: [self-hosted, windows, x64]
     timeout-minutes: 240
     env:
       PYTHONUNBUFFERED: "1"
@@ -77,23 +77,11 @@ jobs:
         shell: pwsh
         working-directory: .
     steps:
-      - name: Hide request details from the public logs
-        run: |
-          $e = Get-Content -Raw $env:GITHUB_EVENT_PATH | ConvertFrom-Json
-          foreach ($v in @($e.inputs.RECIPIENT_EMAIL, $e.inputs.PRODUCT_URL)) {
-            if ($v) { Write-Host "::add-mask::$v" }
-          }
-
       - name: Check out project
         uses: actions/checkout@v4
 
-      - name: Use a temporary Chrome profile
-        run: Add-Content $env:GITHUB_ENV "AMZ_CHROME_PROFILE_DIR=$env:RUNNER_TEMP/ChromeProfile"
-
-      - name: Set up Python
-        uses: actions/setup-python@v5
-        with:
-          python-version: "3.11"
+      - name: Keep Chrome profile outside the cleaned checkout
+        run: Add-Content $env:GITHUB_ENV "AMZ_CHROME_PROFILE_DIR=$env:LOCALAPPDATA\AmazonAutomation\ChromeProfile"
 
       - name: Install Python dependencies
         run: |
@@ -117,3 +105,12 @@ jobs:
             reports/${{ inputs.REQUEST_ID }}/*.xlsx
           if-no-files-found: ignore
           retention-days: 14
+
+      - name: Keep diagnostics
+        if: always()
+        uses: actions/upload-artifact@v4
+        with:
+          name: diagnostics-${{ inputs.REQUEST_ID }}
+          path: diagnostics/
+          if-no-files-found: ignore
+          retention-days: 7

@@ -1,0 +1,121 @@
+{
+  "_comment": "Edit this file when Amazon changes its page. Reviews are read per star filter (5..1), newest first, page by page via /product-reviews/<ASIN>?filterByStar=<star>&sortBy=recent&pageNumber=N. Selectors are CSS selectors using Amazon's stable data-hook attributes.",
+  "settings": {
+    "output_dir": "reports",
+    "diagnostics_dir": "diagnostics",
+    "chrome_profile_dir": ".chrome-profile",
+    "headless": false,
+    "page_wait_seconds": 25,
+    "retries": 2,
+    "negative_ratings": [
+      1,
+      2,
+      3
+    ],
+    "diagnostics_keep_days": 7,
+    "block_images": true,
+    "stars": [
+      5,
+      4,
+      3,
+      2,
+      1
+    ],
+    "sort_by": "recent",
+    "max_pages_per_star": 10,
+    "page_delay_seconds": 2.0,
+    "date_stop_streak": 10,
+    "max_reviews": 0,
+    "extra_query": {},
+    "run_time_budget_seconds": 0,
+    "include_uncertain_dates": false,
+    "login_required": true,
+    "login_step_timeout_seconds": 30,
+    "login_gmail_wait_seconds": 90,
+    "login_manual_wait_seconds": 240,
+    "otp_sender_domains": [
+      "amazon.in",
+      "amazon.com",
+      "amazon.co.uk",
+      "amazon.de",
+      "amazon.ca",
+      "amazon.com.au"
+    ],
+    "start_date": "",
+    "end_date": "",
+    "open_reviews_via_click": true,
+    "scroll_pause_seconds": 0.8,
+    "max_scroll_steps": 40,
+    "review_list_mode": "load_more",
+    "list_cap": 100,
+    "max_load_more_clicks": 30,
+    "filter_wait_seconds": 10,
+    "ui_labels": {
+      "sort_top": "Top reviews",
+      "sort_recent": "Most recent",
+      "star_all": "All stars",
+      "star_option": "{n} star only",
+      "star_extra": [
+        "Positive reviews",
+        "Critical reviews"
+      ],
+      "show_more_words": [
+        "show",
+        "more review"
+      ],
+      "reviewers_all": "All reviewers",
+      "variants_all": "All variants",
+      "media_all": "All text, image and video reviews",
+      "section_options": {},
+      "reviews_tab": "Reviews",
+      "clear_filter": "Clear filter",
+      "translate": "Translate review to English"
+    },
+    "split_on_cap": true,
+    "split_include_top_sort": true,
+    "max_section_lists": 40,
+    "click_reviews_tab": true,
+    "max_header_scroll_steps": 12,
+    "translate_to_english": true,
+    "filter_combinations": "all"
+  },
+  "selectors": {
+    "review_block": [
+      "[data-hook=\"review\"]"
+    ],
+    "rating": [
+      "[data-hook=\"review-star-rating\"]",
+      "[data-hook=\"cmps-review-star-rating\"]"
+    ],
+    "title": [
+      "[data-hook=\"review-title\"]"
+    ],
+    "body": [
+      "[data-hook=\"review-body\"]"
+    ],
+    "username": [
+      ".a-profile-name"
+    ],
+    "date": [
+      "[data-hook=\"review-date\"]"
+    ],
+    "variant": [
+      "[data-hook=\"format-strip\"]"
+    ],
+    "verified": [
+      "[data-hook=\"avp-badge\"]"
+    ],
+    "helpful": [
+      "[data-hook=\"helpful-vote-statement\"]"
+    ],
+    "next_page": [
+      "li.a-last a"
+    ],
+    "see_all_reviews": [
+      "a[data-hook=\"see-all-reviews-link-foot\"]",
+      "a[data-hook=\"see-all-reviews-link\"]",
+      "#reviews-medley-footer a[href*=\"product-reviews\"]"
+    ],
+    "reviews_tab": []
+  }
+}

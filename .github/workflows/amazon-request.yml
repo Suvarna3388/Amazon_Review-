@@ -42,12 +42,12 @@ permissions:
   contents: read
 
 concurrency:
-  group: amazon-self-hosted-scraper
+  group: amazon-scraper
   cancel-in-progress: false
 
 jobs:
   scrape:
-    runs-on: [self-hosted, windows, x64]
+    runs-on: windows-latest
     timeout-minutes: 240
     env:
       PYTHONUNBUFFERED: "1"
@@ -80,8 +80,8 @@ jobs:
       - name: Check out project
         uses: actions/checkout@v4
 
-      - name: Keep Chrome profile outside the cleaned checkout
-        run: Add-Content $env:GITHUB_ENV "AMZ_CHROME_PROFILE_DIR=$env:LOCALAPPDATA\AmazonAutomation\ChromeProfile"
+      - name: Set Chrome profile folder
+        run: Add-Content $env:GITHUB_ENV "AMZ_CHROME_PROFILE_DIR=$env:RUNNER_TEMP/ChromeProfile"
 
       - name: Install Python dependencies
         run: |

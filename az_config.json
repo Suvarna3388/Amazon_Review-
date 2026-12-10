@@ -60,7 +60,6 @@
         "Critical reviews"
       ],
       "show_more_words": [
-        "show",
         "more review"
       ],
       "reviewers_all": "All reviewers",
@@ -81,32 +80,43 @@
   },
   "selectors": {
     "review_block": [
-      "[data-hook=\"review\"]"
+      "[data-hook=\"review\"], article.arp-review",
+      "[data-hook=\"review\"]",
+      "article.arp-review"
     ],
     "rating": [
       "[data-hook=\"review-star-rating\"]",
-      "[data-hook=\"cmps-review-star-rating\"]"
+      "[data-hook=\"cmps-review-star-rating\"]",
+      ".arp-review-title .arp-stars",
+      ".arp-stars"
     ],
     "title": [
-      "[data-hook=\"review-title\"]"
+      "[data-hook=\"review-title\"]",
+      ".arp-review-title-content",
+      ".arp-review-title"
     ],
     "body": [
-      "[data-hook=\"review-body\"]"
+      "[data-hook=\"review-body\"]",
+      ".arp-review-body"
     ],
     "username": [
       ".a-profile-name"
     ],
     "date": [
-      "[data-hook=\"review-date\"]"
+      "[data-hook=\"review-date\"]",
+      ".arp-review-date"
     ],
     "variant": [
-      "[data-hook=\"format-strip\"]"
+      "[data-hook=\"format-strip\"]",
+      ".arp-review-variation"
     ],
     "verified": [
-      "[data-hook=\"avp-badge\"]"
+      "[data-hook=\"avp-badge\"]",
+      ".arp-verified"
     ],
     "helpful": [
-      "[data-hook=\"helpful-vote-statement\"]"
+      "[data-hook=\"helpful-vote-statement\"]",
+      ".arp-review-helpful"
     ],
     "next_page": [
       "li.a-last a"

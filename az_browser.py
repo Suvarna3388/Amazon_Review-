@@ -150,7 +150,7 @@ def _x_show_more(words):
     """Innermost clickable-looking element whose text contains every word, e.g. 'Show 10 more reviews'."""
     conds = " and ".join(f"contains({_LOWER}, '{w.lower()}')" for w in words)
     return (f"//*[(self::button or self::a or self::span or self::div or self::input) and {conds} "
-            f"and string-length(normalize-space(.)) < 40 and not(.//*[{conds}])]")
+            f"and string-length(normalize-space(.)) < 40 and not(contains({_LOWER}, 'loading')) and not(.//*[{conds}])]")
 
 
 def _visible(driver, xpath):
@@ -331,7 +331,7 @@ return null;
         try:                                              # wait until we are on the reviews list
             WebDriverWait(self.driver, self.wait).until(
                 lambda d: "/product-reviews/" in d.current_url or "/customer-reviews/" in d.current_url
-                or "/ap/signin" in d.current_url or bool(d.find_elements(By.CSS_SELECTOR, '[data-hook="review"]')))
+                or "/ap/signin" in d.current_url or bool(d.find_elements(By.CSS_SELECTOR, '[data-hook="review"], article.arp-review')))
         except Exception:
             pass
         ok = wait_for_content(self.driver, self.wait)
@@ -344,7 +344,7 @@ return null;
         return self.settings.get("ui_labels") or {}
 
     _HIDDEN_JS = """
-document.querySelectorAll('[data-hook="review"]').forEach(function (b) {
+document.querySelectorAll('[data-hook="review"], article.arp-review').forEach(function (b) {
   if (!/translated from/i.test(b.innerText || '')) return;
   b.querySelectorAll('*').forEach(function (e) {
     var cs = getComputedStyle(e);

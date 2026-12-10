@@ -200,6 +200,15 @@ def _variant_text(node):
     return " | ".join(_clean(x) for x in node.get_text("|").split("|") if _clean(x)) if node is not None else ""
 
 
+def _rating_text(el):
+    """'5.0 out of 5 stars' as text; the new review layout keeps it only in an aria-label."""
+    text = el.get_text(" ") if el is not None else ""
+    if _star(text) is not None:
+        return text
+    labels = [el.get("aria-label") or ""] + [x.get("aria-label") or "" for x in el.select("[aria-label]")]
+    return " ".join(l for l in labels if l) or text
+
+
 def parse_review_block(block, sel, today=None):
     rating_el, title_el = _first(block, sel.get("rating")), _first(block, sel.get("title"))
     body_el, user_el = _first(block, sel.get("body")), _first(block, sel.get("username"))
@@ -211,9 +220,9 @@ def parse_review_block(block, sel, today=None):
     body = _body_text(body_el) if body_el else ""
     verified_text = verified_el.get_text(" ") if verified_el else ""
     return {
-        "Review ID": block.get("id") or "",
+        "Review ID": block.get("data-review-id") or block.get("id") or "",
         "User Name": _clean(user_el.get_text(" ")) if user_el else NA,
-        "Ratings": _star(rating_el.get_text(" ")) if rating_el else None,
+        "Ratings": _star(_rating_text(rating_el)) if rating_el else None,
         "Rating Class": _star_from_class(rating_el),
         "Short Review": title or NA,
         "Review Description": body or NA,

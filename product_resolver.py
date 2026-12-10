@@ -66,10 +66,20 @@ def resolve_product(driver, product_url, timeout=20):
     product_url = validate_product_url(product_url)
     if not product_url:
         raise ProductNotFoundError("An Amazon product URL is required")
-    driver.get(product_url)
-    WebDriverWait(driver, timeout).until(lambda d: d.execute_script("return document.readyState") == "complete")
-    if _dismiss_continue_shopping(driver):
+    import logging
+    # Amazon may first show a 'Continue shopping' page; after clicking it, it can drop us on the home page.
+    # Open the product link again (the browser is accepted by then), up to 3 times.
+    for load in range(1, 4):
+        driver.get(product_url)
         WebDriverWait(driver, timeout).until(lambda d: d.execute_script("return document.readyState") == "complete")
+        if _dismiss_continue_shopping(driver):
+            WebDriverWait(driver, timeout).until(lambda d: d.execute_script("return document.readyState") == "complete")
+        try:
+            validate_product_url(driver.current_url)
+            break                                   # we are on a product page
+        except ValueError:
+            logging.getLogger(__name__).warning("Not on the product page after load %d/3 (now at %s) - opening the product link again",
+                                                load, driver.current_url)
     try:
         body = driver.execute_script("return document.body ? document.body.innerText.slice(0, 3000) : ''") or ""
     except WebDriverException:

@@ -57,5 +57,19 @@ def resolve_product(driver, product_url, timeout=20):
         pass
     title = title or clean_title(driver.title)
     if not title or title.lower() in ("page not found", "amazon.in", "amazon.com", "robot check"):
-        raise ProductNotFoundError("Could not read the product title from the supplied Amazon URL")
+        # DEBUG: show exactly what Chrome landed on (visible in the GitHub Actions log and the sheet's Status Details).
+        try:
+            snippet = " ".join((driver.execute_script("return document.body ? document.body.innerText : ''") or "").split())[:300]
+        except Exception:
+            snippet = ""
+        import logging
+        logging.getLogger(__name__).error("Product page debug | url=%s | title=%r | body=%r", driver.current_url, driver.title, snippet)
+        try:
+            from pathlib import Path
+            d = Path("diagnostics"); d.mkdir(exist_ok=True)
+            driver.save_screenshot(str(d / "product_page_debug.png"))
+        except Exception:
+            pass
+        raise ProductNotFoundError(
+            "Could not read the product title. Chrome landed on title=%r, text=%r" % (driver.title[:60], snippet[:120]))
     return title, final_url

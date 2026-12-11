@@ -80,14 +80,17 @@ jobs:
       - name: Check out project
         uses: actions/checkout@v4
 
-      - name: Set up Python
-        uses: actions/setup-python@v5
-        with:
-          python-version: "3.11"
+      - name: Set up uv
+        uses: astral-sh/setup-uv@v5
+
+      - name: Create Python 3.11 environment
+        run: |
+          uv venv .venv --python 3.11 --seed
+          Add-Content -Path $env:GITHUB_PATH -Value "$PWD\.venv\Scripts"
 
       - name: Set persistent local Chrome profile folder
         run: |
-          $profileDir = "C:\amz_chrome_profile"
+          $profileDir = "C:\actions-runner-amazon\amz_chrome_profile"
           if (-not (Test-Path $profileDir)) {
             New-Item -ItemType Directory -Path $profileDir | Out-Null
           }

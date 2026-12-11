@@ -1,7 +1,8 @@
 # Amazon v1
-"""Selenium layer: Chrome driver and a small page adapter. az_collect.py talks to the adapter only
+"""Selenium layer: Edge driver and a small page adapter. az_collect.py talks to the adapter only
 (open / snapshot), so the whole collection pipeline can be tested offline with a fake page."""
 import logging
+import os
 import re
 import time
 from datetime import datetime
@@ -12,13 +13,15 @@ from selenium.common.exceptions import (ElementClickInterceptedException, Elemen
                                         StaleElementReferenceException, WebDriverException)
 from selenium.webdriver.common.by import By
 from selenium.webdriver.common.keys import Keys
+from selenium.webdriver.edge.options import Options as EdgeOptions
+from selenium.webdriver.edge.service import Service as EdgeService
 from selenium.webdriver.support.ui import WebDriverWait
 
 log = logging.getLogger("az")
 
 
 # Amazon offers "Sign in with a passkey" on the password page. That opens a Windows Security fingerprint dialog and
-# then a Chrome "Google Password Manager" dialog. Both are native windows that Selenium cannot click, so the page is
+# then a browser password manager dialog. Both are native windows that Selenium cannot click, so the page is
 # told, before any of its own scripts run, that passkeys are unavailable. Amazon then simply shows the password box.
 PASSKEY_BLOCK_JS = """
 (() => {
@@ -49,7 +52,7 @@ def install_passkey_block(driver):
 
 
 def make_driver(headless=False, profile_dir=None, block_images=False):
-    opts = webdriver.ChromeOptions()
+    opts = EdgeOptions()
     if headless:
         opts.add_argument("--headless=new")
     if profile_dir:
@@ -61,14 +64,23 @@ def make_driver(headless=False, profile_dir=None, block_images=False):
     opts.add_argument("--window-size=1400,1000")
     opts.add_argument("--disable-notifications")
     opts.add_argument("--lang=en-IN")
-    prefs = {"credentials_enable_service": False,            # no "save password" / Google Password Manager bubbles
+    prefs = {"credentials_enable_service": False,            # no "save password" / Password Manager bubbles
              "profile.password_manager_enabled": False,
-             # Always set explicitly: the saved Chrome profile remembers the last value, so a profile used once by a
+             # Always set explicitly: the saved profile remembers the last value, so a profile used once by a
              # headless run (images blocked) would otherwise keep hiding images in a visible window too.
              "profile.managed_default_content_settings.images": 2 if block_images else 1}
     opts.add_experimental_option("prefs", prefs)
     opts.add_argument("--disable-features=WebAuthenticationConditionalUI")
-    drv = webdriver.Chrome(options=opts)        # Selenium Manager fetches the matching chromedriver
+
+    edge_driver = os.environ.get(
+        "EDGEDRIVER_PATH",
+        r"C:\actions-runner-amazon\edgedriver\msedgedriver.exe",
+    )
+    if os.path.isfile(edge_driver):
+        drv = webdriver.Edge(service=EdgeService(executable_path=edge_driver), options=opts)
+    else:
+        drv = webdriver.Edge(options=opts)
+
     install_passkey_block(drv)
     drv.set_page_load_timeout(60)
     drv.set_script_timeout(30)

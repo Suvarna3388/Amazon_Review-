@@ -47,7 +47,7 @@ concurrency:
 
 jobs:
   scrape:
-    runs-on: windows-latest
+    runs-on: self-hosted
     timeout-minutes: 240
     env:
       PYTHONUNBUFFERED: "1"
@@ -74,14 +74,19 @@ jobs:
       BUILD_URL: ${{ github.server_url }}/${{ github.repository }}/actions/runs/${{ github.run_id }}
     defaults:
       run:
-        shell: pwsh
+        shell: powershell
         working-directory: .
     steps:
       - name: Check out project
         uses: actions/checkout@v4
 
-      - name: Set Chrome profile folder
-        run: Add-Content $env:GITHUB_ENV "AMZ_CHROME_PROFILE_DIR=$env:RUNNER_TEMP/ChromeProfile"
+      - name: Set persistent local Chrome profile folder
+        run: |
+          $profileDir = "C:\amz_chrome_profile"
+          if (-not (Test-Path $profileDir)) {
+            New-Item -ItemType Directory -Path $profileDir | Out-Null
+          }
+          Add-Content -Path $env:GITHUB_ENV -Value "AMZ_CHROME_PROFILE_DIR=$profileDir"
 
       - name: Install Python dependencies
         run: |

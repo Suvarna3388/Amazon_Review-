@@ -9,6 +9,8 @@ from datetime import datetime
 from pathlib import Path
 
 from selenium import webdriver
+from selenium.webdriver.chrome.options import Options as ChromeOptions
+from selenium.webdriver.chrome.service import Service as ChromeService
 from selenium.common.exceptions import (ElementClickInterceptedException, ElementNotInteractableException,
                                         StaleElementReferenceException, WebDriverException)
 from selenium.webdriver.common.by import By
@@ -18,6 +20,7 @@ from selenium.webdriver.edge.service import Service as EdgeService
 from selenium.webdriver.support.ui import WebDriverWait
 
 log = logging.getLogger("az")
+ARM_LINUX = os.uname().sysname == "Linux" and os.uname().machine in ("aarch64", "arm64") if hasattr(os, "uname") else False
 
 
 # Amazon offers "Sign in with a passkey" on the password page. That opens a Windows Security fingerprint dialog and
@@ -52,7 +55,7 @@ def install_passkey_block(driver):
 
 
 def make_driver(headless=False, profile_dir=None, block_images=False):
-    opts = EdgeOptions()
+    opts = ChromeOptions() if ARM_LINUX else EdgeOptions()
     if headless:
         opts.add_argument("--headless=new")
     if profile_dir:
@@ -76,7 +79,10 @@ def make_driver(headless=False, profile_dir=None, block_images=False):
         "EDGEDRIVER_PATH",
         r"C:\actions-runner-amazon\edgedriver\msedgedriver.exe",
     )
-    if os.path.isfile(edge_driver):
+    if ARM_LINUX:
+        path = os.environ.get("CHROMEDRIVER_PATH", "/snap/bin/chromium.chromedriver")
+        drv = webdriver.Chrome(service=ChromeService(executable_path=path), options=opts)
+    elif os.path.isfile(edge_driver):
         drv = webdriver.Edge(service=EdgeService(executable_path=edge_driver), options=opts)
     else:
         drv = webdriver.Edge(options=opts)

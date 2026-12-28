@@ -47,7 +47,7 @@ concurrency:
 
 jobs:
   scrape:
-    runs-on: self-hosted
+    runs-on: [self-hosted, Linux, ARM64]
     timeout-minutes: 240
     env:
       PYTHONUNBUFFERED: "1"
@@ -74,7 +74,7 @@ jobs:
       BUILD_URL: ${{ github.server_url }}/${{ github.repository }}/actions/runs/${{ github.run_id }}
     defaults:
       run:
-        shell: powershell
+        shell: bash
         working-directory: .
     steps:
       - name: Check out project
@@ -86,15 +86,13 @@ jobs:
       - name: Create Python 3.11 environment
         run: |
           uv venv .venv --python 3.11 --seed
-          Add-Content -Path $env:GITHUB_PATH -Value "$PWD\.venv\Scripts"
+          echo "$PWD/.venv/bin" >> "$GITHUB_PATH"
 
       - name: Set persistent local Chrome profile folder
         run: |
-          $profileDir = "C:\actions-runner-amazon\amz_chrome_profile"
-          if (-not (Test-Path $profileDir)) {
-            New-Item -ItemType Directory -Path $profileDir | Out-Null
-          }
-          Add-Content -Path $env:GITHUB_ENV -Value "AMZ_CHROME_PROFILE_DIR=$profileDir"
+          profileDir="$HOME/amz_chrome_profile"
+          mkdir -p "$profileDir"
+          echo "AMZ_CHROME_PROFILE_DIR=$profileDir" >> "$GITHUB_ENV"
 
       - name: Install Python dependencies
         run: |
@@ -102,7 +100,7 @@ jobs:
           python -m pip install -r requirements.txt
 
       - name: Run scraper and email report
-        run: python run_request.py --from-env
+        run: xvfb-run -a python run_request.py --from-env
 
       - name: Update Google Sheet
         if: always()

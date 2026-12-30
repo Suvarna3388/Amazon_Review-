@@ -493,8 +493,19 @@ def scrape_product(page, name, url, settings, selectors, today=None, relogin=Non
                 if "/product-reviews/" in (clicked.get("final_url") or ""):
                     host = marketplace_host(clicked["final_url"], host)
             else:
-                res["warnings"].append(f"{clicked.get('reason') or 'See more reviews click failed'}; "
-                                       "opened the reviews URL directly instead")
+                # Link not found: record what is on screen and stop. No guessed reviews URL.
+                res["final_url"] = clicked.get("final_url", "")
+                res["page_title"] = clicked.get("title", "")
+                res["diagnostics"] = page.snapshot(f"{tag}_link_missing") or ""
+                # Print exactly what is on the page: no guessing from fixed phrases.
+                seen = (page.text() if hasattr(page, "text") else clicked.get("text", "")) or ""
+                seen = "\n".join(line.strip() for line in seen.splitlines() if line.strip())
+                log.info("[%s] reviews link not found\nURL: %s\nTITLE: %s\n----- PAGE TEXT START -----\n%s\n----- PAGE TEXT END -----",
+                         name, str(res["final_url"]).split("?")[0], res["page_title"], seen or "(page has no visible text)")
+                res["status"] = NAV_FAILED
+                res["failure_reason"] = (f"{clicked.get('reason') or 'reviews link not found'} "
+                                         f"(page title: {res['page_title'][:120]}; see the run log for the page text)")
+                return res, data
         if nav is None:
             nav = page.open(build_review_url(host, asin, None, 1, settings.get("sort_by", "recent"),
                                              settings.get("extra_query")))

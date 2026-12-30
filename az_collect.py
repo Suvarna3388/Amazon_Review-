@@ -1,4 +1,3 @@
-
 # Amazon v3
 """Collect Amazon reviews for one product and one date window.
 
@@ -485,6 +484,9 @@ def scrape_product(page, name, url, settings, selectors, today=None, relogin=Non
         nav, opener = None, getattr(page, "open_all_reviews", None)
         if opener and settings.get("open_reviews_via_click", True):
             clicked = opener(url, selectors)
+            log.info("DEBUG click: clicked=%s tab=%s ok=%s url=%s title=%r reason=%r", clicked.get("clicked"),
+                     clicked.get("reviews_tab_clicked"), clicked.get("ok"), str(clicked.get("final_url") or '').split('?')[0],
+                     clicked.get("title"), clicked.get("reason"))
             if clicked.get("clicked"):
                 nav = clicked
                 res["notes"].append("reviews opened by " + ("clicking 'Reviews' in the page header, " if clicked.get("reviews_tab_clicked") else "scrolling the product page, ") + "then clicking 'See more reviews'")
@@ -499,6 +501,8 @@ def scrape_product(page, name, url, settings, selectors, today=None, relogin=Non
         res["final_url"], res["page_title"] = nav.get("final_url", ""), nav.get("title", "")
         first = parse_reviews_detailed(nav.get("html", ""), selectors) if nav.get("ok") else {"detected": 0}
         state, reason = classify_page(res["final_url"], res["page_title"], nav.get("text", ""), first["detected"])
+        log.info("DEBUG reviews page: state=%s reason=%r reviews_found=%s url=%s title=%r", state, reason,
+                 first["detected"], str(res["final_url"] or "").split("?")[0], res["page_title"])
         if state in ("blocked", "login_required"):
             res["status"], res["failure_reason"] = BLOCKED, reason
             res["diagnostics"] = page.snapshot(f"{tag}_navigation") or ""
